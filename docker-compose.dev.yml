@@ -1,0 +1,65 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev
+    container_name: crypto-dashboard-backend-dev
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - BACKEND_PORT=3000
+      - BACKEND_HOST=0.0.0.0
+      - FINNHUB_API_KEY=${FINNHUB_API_KEY}
+      - DATABASE_PATH=/app/data
+    volumes:
+      # Mount source code for hot reload
+      - ./backend/src:/app/src
+      - ./backend/tsconfig.json:/app/tsconfig.json
+      - ./backend/nest-cli.json:/app/nest-cli.json
+      # Use named volume for node_modules to avoid conflicts
+      - backend-node-modules:/app/node_modules
+      # Persist database
+      - backend-data:/app/data
+    networks:
+      - crypto-dashboard-network
+    restart: unless-stopped
+    command: npm run start:dev
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.dev
+    container_name: crypto-dashboard-frontend-dev
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_BACKEND_URL=http://localhost:3000
+    volumes:
+      # Mount source code for hot reload
+      - ./frontend/src:/app/src
+      - ./frontend/index.html:/app/index.html
+      - ./frontend/vite.config.ts:/app/vite.config.ts
+      - ./frontend/tsconfig.json:/app/tsconfig.json
+      # Use named volume for node_modules to avoid conflicts
+      - frontend-node-modules:/app/node_modules
+    depends_on:
+      - backend
+    networks:
+      - crypto-dashboard-network
+    restart: unless-stopped
+    command: npm run dev
+
+volumes:
+  backend-node-modules:
+    driver: local
+  frontend-node-modules:
+    driver: local
+  backend-data:
+    driver: local
+
+networks:
+  crypto-dashboard-network:
+    driver: bridge

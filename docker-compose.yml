@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: crypto-dashboard-backend
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - BACKEND_PORT=3000
+      - BACKEND_HOST=0.0.0.0
+      - FINNHUB_API_KEY=${FINNHUB_API_KEY}
+      - DATABASE_PATH=/app/data
+    volumes:
+      - backend-data:/app/data
+    networks:
+      - crypto-dashboard-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000', (r) => process.exit(r.statusCode === 404 ? 0 : 1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        - VITE_BACKEND_URL=http://localhost:3000
+    container_name: crypto-dashboard-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - crypto-dashboard-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+volumes:
+  backend-data:
+    driver: local
+
+networks:
+  crypto-dashboard-network:
+    driver: bridge

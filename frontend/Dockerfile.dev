@@ -1,0 +1,17 @@
+# Development Dockerfile with hot reload support
+FROM node:20-alpine
+
+WORKDIR /app
+
+# Install dependencies
+COPY package*.json ./
+RUN npm install
+
+# Copy application files
+COPY . .
+
+# Expose port
+EXPOSE 5173
+
+# Development command (will be overridden by docker-compose)
+CMD ["npm", "run", "dev"]
