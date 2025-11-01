@@ -25,7 +25,7 @@ body {
 
 .app-header {
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 1.8rem;
   color: #333;
 }
 
@@ -55,6 +55,8 @@ body {
 .charts-grid {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
   gap: 1.5rem;
   margin-bottom: 2rem;
 }
@@ -65,6 +67,13 @@ body {
   border: 1px solid rgba(0, 0, 0, .1);
   border-radius: 8px;
   padding: 1.4rem;
+  max-width: 500px;
+}
+
+/* Fix Chart.js canvas not shrinking on resize */
+canvas {
+  max-width: 100% !important;
+  max-height: 100% !important;
 }
 
 /* Responsive design */
@@ -87,17 +96,12 @@ body {
     font-size: 1.75rem;
   }
 
-  .app-main {
-    padding: 1.5rem;
-  }
-
   .charts-grid {
     gap: 1rem;
   }
 
   .chart-container {
     flex: 1 1 100%;
-    padding: 0.75rem 0.5rem;
   }
 }
 
@@ -109,21 +113,4 @@ body {
   min-height: 400px;
   color: #666;
   font-size: 1.25rem;
-}
-
-/* Animation for smooth transitions */
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.charts-grid,
-.stats-container {
-  animation: fadeIn 0.5s ease-out;
 }

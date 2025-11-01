@@ -97,7 +97,7 @@ export function useWebSocket(): UseWebSocketReturn {
 
     socket.on('connect_error', (err) => {
       console.error('WebSocket connection error:', err);
-      setError(err.message);
+      setError('Unable to connect to server.');
       setConnectionStatus('disconnected');
       scheduleReconnect();
     });

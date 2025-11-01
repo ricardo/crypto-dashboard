@@ -13,6 +13,7 @@ import {
 } from 'chart.js';
 import { Line } from 'react-chartjs-2';
 import { ExchangeRateData, HourlyAverage, CONSTANTS, SYMBOL_NAMES } from '../types/exchange-rate.types';
+import './ExchangeRateChart.css';
 
 // Register Chart.js components
 ChartJS.register(
@@ -59,26 +60,6 @@ export function ExchangeRateChart({ symbol, latestRate, hourlyAverage }: Exchang
       return updated;
     });
   }, [latestRate, symbol]);
-
-  // Handle window resize to keep chart responsive
-  useEffect(() => {
-    let resizeTimeout: ReturnType<typeof setTimeout>;
-
-    const handleResize = () => {
-      clearTimeout(resizeTimeout);
-      resizeTimeout = setTimeout(() => {
-        if (chartRef.current) {
-          chartRef.current.resize();
-        }
-      }, 150);
-    };
-
-    window.addEventListener('resize', handleResize);
-    return () => {
-      clearTimeout(resizeTimeout);
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
 
   // Format timestamp for display on chart (UTC)
   const formatTime = (timestamp: number): string => {
@@ -143,6 +124,7 @@ export function ExchangeRateChart({ symbol, latestRate, hourlyAverage }: Exchang
     animation: false,
     layout: {
       padding: {
+        top: 22,
         left: 0,
         bottom: 0
       },
@@ -162,6 +144,8 @@ export function ExchangeRateChart({ symbol, latestRate, hourlyAverage }: Exchang
         bodyColor: '#fff',
         borderColor: 'rgba(75, 192, 98, 1)',
         borderWidth: 1,
+        titleFont: { size: 14 },
+        bodyFont: { size: 14 },
         callbacks: {
           title: (context) => {
             const dataIndex = context[0].dataIndex;
@@ -205,37 +189,13 @@ export function ExchangeRateChart({ symbol, latestRate, hourlyAverage }: Exchang
   };
 
   return (
-    <div style={{ width: '100%' }}>
-      <div style={{
-        fontSize: '16px',
-        fontWeight: 'bold',
-        color: '#333',
-        marginBottom: '12px',
-        textAlign: 'left',
-      }}>
+    <div className="chart-wrapper">
+      <div className="chart-title">
         {displayName}
       </div>
-      <div style={{
-        width: '100%',
-        height: '160px',
-        position: 'relative',
-        border: '1px solid #ddd',
-        borderRadius: '8px',
-        overflow: 'hidden',
-        padding: '0px',
-      }}>
+      <div className="chart">
         {dataPoints.length === 0 ? (
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              height: '100%',
-              color: '#666',
-              fontSize: '14px',
-              margin: '0px',
-            }}
-          >
+          <div className="chart-loading">
             Waiting for data...
           </div>
         ) : (
@@ -243,12 +203,10 @@ export function ExchangeRateChart({ symbol, latestRate, hourlyAverage }: Exchang
         )}
       </div>
 
-      <div style={{
-        marginTop: '12px',
-        fontSize: '13px',
-        color: '#666',
-        lineHeight: '1.6'
-      }}>
+      <div className="chart-info">
+        <div>
+          Current price: {latestRate ? `${formatPrice(latestRate.rate)} ${currency}` : '—'}
+        </div>
         <div>
           Last update: {latestRate ? formatUTCTimestamp(latestRate.timestamp) : '—'}
         </div>

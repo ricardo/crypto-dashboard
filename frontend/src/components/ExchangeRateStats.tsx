@@ -35,18 +35,16 @@ export function ExchangeRateStats({
   };
 
   return (
-    <div className="stats-container">
-      <div className="stats-grid">
-        <div className="stat-card">
-          <div className="stat-label">Connection</div>
-          <div className="stat-value status-indicator">
-            <span
-              className="status-dot"
-              style={{ backgroundColor: getStatusColor() }}
-            />
-            {getStatusText()}
-          </div>
-        </div>
+    <div className="status-container">
+      <div className="status-label">
+        STATUS
+      </div>
+      <div className="status-indicator">
+        <span
+          className="status-dot"
+          style={{ backgroundColor: getStatusColor() }}
+        />
+        {getStatusText()}
       </div>
     </div>
   );
