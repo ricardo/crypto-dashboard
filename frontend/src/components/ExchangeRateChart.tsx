@@ -31,6 +31,7 @@ interface ExchangeRateChartProps {
   symbol: string;
   latestRate: ExchangeRateData | null;
   hourlyAverage: HourlyAverage | null;
+  historicalData: ExchangeRateData[];
 }
 
 interface ChartDataPoint {
@@ -38,15 +39,32 @@ interface ChartDataPoint {
   rate: number;
 }
 
-export function ExchangeRateChart({ symbol, latestRate, hourlyAverage }: ExchangeRateChartProps) {
+export function ExchangeRateChart({ symbol, latestRate, hourlyAverage, historicalData }: ExchangeRateChartProps) {
   const [dataPoints, setDataPoints] = useState<ChartDataPoint[]>([]);
   const chartRef = useRef(null);
+
+  // Initialize with historical data when it arrives
+  useEffect(() => {
+    if (historicalData.length > 0) {
+      const points: ChartDataPoint[] = historicalData.map(data => ({
+        timestamp: data.timestamp,
+        rate: data.rate,
+      }));
+      setDataPoints(points);
+    }
+  }, [historicalData, symbol]);
 
   // Update data points when new rate arrives for this symbol
   useEffect(() => {
     if (!latestRate || latestRate.symbol !== symbol) return;
 
     setDataPoints((prev) => {
+      // Check if this timestamp already exists (prevent duplicates)
+      const exists = prev.some(point => point.timestamp === latestRate.timestamp);
+      if (exists) {
+        return prev; // Don't add duplicate
+      }
+
       const newDataPoint: ChartDataPoint = {
         timestamp: latestRate.timestamp,
         rate: latestRate.rate,
@@ -122,6 +140,10 @@ export function ExchangeRateChart({ symbol, latestRate, hourlyAverage }: Exchang
     responsive: true,
     maintainAspectRatio: false,
     animation: false,
+    interaction: {
+      mode: 'index',
+      intersect: false
+    },
     layout: {
       padding: {
         top: 22,

@@ -1,7 +1,7 @@
 import './ExchangeRateStats.css';
 
 interface ExchangeRateStatsProps {
-  connectionStatus: 'connected' | 'disconnected' | 'reconnecting';
+  connectionStatus: 'connecting' | 'connected' | 'disconnected' | 'reconnecting';
 }
 
 export function ExchangeRateStats({
@@ -12,6 +12,8 @@ export function ExchangeRateStats({
     switch (connectionStatus) {
       case 'connected':
         return '#4caf50';
+      case 'connecting':
+        return '#ff9800';
       case 'reconnecting':
         return '#ff9800';
       case 'disconnected':
@@ -25,12 +27,12 @@ export function ExchangeRateStats({
     switch (connectionStatus) {
       case 'connected':
         return 'Connected';
+      case 'connecting':
+        return 'Connecting...';
       case 'reconnecting':
-        return 'Reconnecting...';
-      case 'disconnected':
-        return 'Disconnected';
+        return 'Disconnected. Trying to reconnect...';
       default:
-        return 'Unknown';
+        return 'Disconnected';
     }
   };
 
@@ -41,7 +43,7 @@ export function ExchangeRateStats({
       </div>
       <div className="status-indicator">
         <span
-          className="status-dot"
+          className={`status-dot ${connectionStatus === 'connected' ? 'steady' : 'pulse'}`}
           style={{ backgroundColor: getStatusColor() }}
         />
         {getStatusText()}

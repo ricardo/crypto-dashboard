@@ -88,7 +88,6 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
         average: hourlyAverage.average,
         dataPointsCount: hourlyAverage.dataPointsCount,
       });
-      this.logger.debug(`Saved hourly average for ${hourlyAverage.symbol} ${hourlyAverage.hour}: ${hourlyAverage.average}`);
     } catch (error) {
       this.logger.error('Failed to insert hourly average', error);
       throw error;

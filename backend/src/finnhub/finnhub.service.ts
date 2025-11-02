@@ -59,7 +59,6 @@ export class FinnhubService extends EventEmitter implements OnModuleInit, OnModu
       ws.on('message', (data: WebSocket.Data) => this.handleMessage(data));
       ws.on('error', (error: Error) => this.handleError(error));
       ws.on('close', (code: number, reason: Buffer) => this.handleClose(code, reason));
-      ws.on('ping', () => this.handlePing());
     } catch (error) {
       this.logger.error('Failed to create WebSocket connection', error);
       this.isConnecting = false;
@@ -89,9 +88,6 @@ export class FinnhubService extends EventEmitter implements OnModuleInit, OnModu
     try {
       const message: any = JSON.parse(data.toString());
 
-      // Log all message types for debugging
-      this.logger.debug(`Finnhub message type: ${message.type}`);
-
       if (message.type === 'trade' && message.data && message.data.length > 0) {
         // Group trades by symbol for logging
         const tradesBySymbol: Record<string, number> = {};
@@ -107,7 +103,6 @@ export class FinnhubService extends EventEmitter implements OnModuleInit, OnModu
           // Count trades per symbol
           tradesBySymbol[trade.s] = (tradesBySymbol[trade.s] || 0) + 1;
 
-          this.logger.debug(`Received trade: ${trade.s} @ ${trade.p}`);
           this.emit('trade', exchangeRate);
         });
 
@@ -117,7 +112,6 @@ export class FinnhubService extends EventEmitter implements OnModuleInit, OnModu
         });
       } else if (message.type === 'ping') {
         // Finnhub sends periodic pings
-        this.logger.debug('Received ping from Finnhub');
       } else {
         // Log any other message types (including subscription confirmations)
         this.logger.log(`Finnhub message: ${JSON.stringify(message)}`);
@@ -150,12 +144,6 @@ export class FinnhubService extends EventEmitter implements OnModuleInit, OnModu
     }
   }
 
-  /**
-   * Handle WebSocket ping
-   */
-  private handlePing(): void {
-    this.logger.debug('Received ping');
-  }
 
   /**
    * Subscribe to a symbol

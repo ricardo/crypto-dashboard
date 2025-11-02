@@ -19,6 +19,7 @@ export class ExchangeService extends EventEmitter implements OnModuleInit, OnMod
   private latestRates: Map<string, ExchangeRateData | null> = new Map();
   private currentHourData: Map<string, ExchangeRateData[]> = new Map();
   private currentHours: Map<string, string> = new Map();
+  private recentDataPoints: Map<string, ExchangeRateData[]> = new Map();
 
   constructor(
     private readonly finnhubService: FinnhubService,
@@ -35,6 +36,7 @@ export class ExchangeService extends EventEmitter implements OnModuleInit, OnMod
       this.latestRates.set(symbol, null);
       this.currentHourData.set(symbol, []);
       this.currentHours.set(symbol, this.getCurrentHourKey());
+      this.recentDataPoints.set(symbol, []);
     });
 
     this.setupFinnhubListeners();
@@ -88,7 +90,6 @@ export class ExchangeService extends EventEmitter implements OnModuleInit, OnMod
    */
   private handleTradeData(data: ExchangeRateData): void {
     const symbol = data.symbol;
-    this.logger.debug(`Received trade: ${symbol} @ ${data.rate}`);
 
     // Update latest rate for this symbol
     this.latestRates.set(symbol, data);
@@ -115,8 +116,23 @@ export class ExchangeService extends EventEmitter implements OnModuleInit, OnMod
       // Emit latest rates for all symbols
       this.latestRates.forEach((rate, symbol) => {
         if (rate) {
+          // Store to recent data points buffer (for chart persistence)
+          const recentPoints = this.recentDataPoints.get(symbol) || [];
+          recentPoints.push(rate);
+          // Keep only last 60 points (2x CHART_MAX_POINTS for safety)
+          if (recentPoints.length > 60) {
+            recentPoints.shift();
+          }
+          this.recentDataPoints.set(symbol, recentPoints);
+
+          // Emit the update
           this.emit('rate-update', rate);
-          this.logger.debug(`Emitting rate update for ${symbol}: ${rate.rate}`);
+
+          // Also emit live hourly average for current hour
+          const liveAverage = this.getLiveHourlyAverage(symbol);
+          if (liveAverage) {
+            this.emit('hourly-average', liveAverage);
+          }
         }
       });
     }, CONSTANTS.DATA_EMISSION_INTERVAL);
@@ -203,7 +219,6 @@ export class ExchangeService extends EventEmitter implements OnModuleInit, OnMod
     const hourlyData = this.currentHourData.get(symbol) || [];
 
     if (hourlyData.length === 0) {
-      this.logger.debug(`No data points for hourly average calculation for ${symbol}`);
       return;
     }
 
@@ -248,6 +263,14 @@ export class ExchangeService extends EventEmitter implements OnModuleInit, OnMod
    */
   getAllLatestRates(): Map<string, ExchangeRateData | null> {
     return this.latestRates;
+  }
+
+  /**
+   * Get recent data points for a specific symbol (for chart persistence)
+   */
+  getRecentDataPoints(symbol: string, limit: number = 30): ExchangeRateData[] {
+    const points = this.recentDataPoints.get(symbol) || [];
+    return points.slice(-limit);
   }
 
   /**

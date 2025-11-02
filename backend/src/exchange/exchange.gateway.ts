@@ -88,13 +88,14 @@ export class ExchangeGateway
    * Send initial state to a newly connected client
    */
   private sendInitialState(client: Socket): void {
-    // Send latest rates for all symbols
+    // Send recent data points for chart persistence as a single batch
     CONSTANTS.CRYPTO_PAIRS.forEach((symbol) => {
-      const latestRate = this.exchangeService.getLatestRate(symbol);
-      if (latestRate) {
-        const message: WebSocketMessage<ExchangeRateData> = {
-          type: WebSocketMessageType.RATE_UPDATE,
-          data: latestRate,
+      const recentPoints = this.exchangeService.getRecentDataPoints(symbol, 30);
+      this.logger.log(`Sending ${recentPoints.length} recent points for ${symbol} to new client ${client.id}`);
+      if (recentPoints.length > 0) {
+        const message: WebSocketMessage<ExchangeRateData[]> = {
+          type: WebSocketMessageType.HISTORICAL_DATA,
+          data: recentPoints,
           timestamp: Date.now(),
         };
         client.emit('message', message);
@@ -135,7 +136,6 @@ export class ExchangeGateway
     };
 
     this.server.emit('message', message);
-    this.logger.debug(`Broadcasted rate update: ${data.rate}`);
   }
 
   /**

@@ -5,7 +5,7 @@ import { CONSTANTS } from './types/exchange-rate.types';
 import './App.css';
 
 function App() {
-  const { latestRates, hourlyAverages, connectionStatus, error } = useWebSocket();
+  const { latestRates, hourlyAverages, historicalData, connectionStatus, error } = useWebSocket();
 
   return (
     <div className="app">
@@ -27,6 +27,7 @@ function App() {
                 symbol={symbol}
                 latestRate={latestRates[symbol]}
                 hourlyAverage={hourlyAverages[symbol]}
+                historicalData={historicalData[symbol] || []}
               />
             </div>
           ))}

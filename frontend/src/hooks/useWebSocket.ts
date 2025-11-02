@@ -12,7 +12,8 @@ import {
 interface UseWebSocketReturn {
   latestRates: Record<string, ExchangeRateData | null>;
   hourlyAverages: Record<string, HourlyAverage | null>;
-  connectionStatus: 'connected' | 'disconnected' | 'reconnecting';
+  historicalData: Record<string, ExchangeRateData[]>;
+  connectionStatus: 'connected' | 'disconnected' | 'reconnecting' | 'connecting';
   error: string | null;
 }
 
@@ -21,15 +22,18 @@ const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:3000';
 // Initialize empty state for all symbols
 const initialRates: Record<string, ExchangeRateData | null> = {};
 const initialAverages: Record<string, HourlyAverage | null> = {};
+const initialHistorical: Record<string, ExchangeRateData[]> = {};
 CONSTANTS.CRYPTO_PAIRS.forEach((symbol) => {
   initialRates[symbol] = null;
   initialAverages[symbol] = null;
+  initialHistorical[symbol] = [];
 });
 
 export function useWebSocket(): UseWebSocketReturn {
   const [latestRates, setLatestRates] = useState<Record<string, ExchangeRateData | null>>(initialRates);
   const [hourlyAverages, setHourlyAverages] = useState<Record<string, HourlyAverage | null>>(initialAverages);
-  const [connectionStatus, setConnectionStatus] = useState<'connected' | 'disconnected' | 'reconnecting'>('disconnected');
+  const [historicalData, setHistoricalData] = useState<Record<string, ExchangeRateData[]>>(initialHistorical);
+  const [connectionStatus, setConnectionStatus] = useState<'connected' | 'disconnected' | 'reconnecting' | 'connecting'>('connecting');
   const [error, setError] = useState<string | null>(null);
 
   const socketRef = useRef<Socket | null>(null);
@@ -52,7 +56,6 @@ export function useWebSocket(): UseWebSocketReturn {
     );
     const delay = CONSTANTS.RECONNECT_DELAYS[delayIndex];
 
-    console.log(`Scheduling reconnect in ${delay}ms (attempt ${reconnectAttemptRef.current + 1})`);
     setConnectionStatus('reconnecting');
 
     reconnectTimerRef.current = setTimeout(() => {
@@ -68,8 +71,6 @@ export function useWebSocket(): UseWebSocketReturn {
       socketRef.current.close();
     }
 
-    console.log('Connecting to WebSocket:', `${BACKEND_URL}/exchange`);
-
     const socket = io(`${BACKEND_URL}/exchange`, {
       transports: ['websocket', 'polling'],
       reconnection: false, // We handle reconnection manually
@@ -78,7 +79,6 @@ export function useWebSocket(): UseWebSocketReturn {
     socketRef.current = socket;
 
     socket.on('connect', () => {
-      console.log('WebSocket connected');
       setConnectionStatus('connected');
       setError(null);
       reconnectAttemptRef.current = 0;
@@ -86,7 +86,6 @@ export function useWebSocket(): UseWebSocketReturn {
     });
 
     socket.on('disconnect', (reason) => {
-      console.log('WebSocket disconnected:', reason);
       setConnectionStatus('disconnected');
 
       // Automatically reconnect unless it was a manual disconnect
@@ -103,8 +102,6 @@ export function useWebSocket(): UseWebSocketReturn {
     });
 
     socket.on('message', (message: WebSocketMessage) => {
-      console.log('Received message:', message.type);
-
       switch (message.type) {
         case WebSocketMessageType.RATE_UPDATE:
           const rateData = message.data as ExchangeRateData;
@@ -112,6 +109,17 @@ export function useWebSocket(): UseWebSocketReturn {
             ...prev,
             [rateData.symbol]: rateData,
           }));
+          break;
+
+        case WebSocketMessageType.HISTORICAL_DATA:
+          const histData = message.data as ExchangeRateData[];
+          if (histData.length > 0) {
+            const symbol = histData[0].symbol;
+            setHistoricalData((prev) => ({
+              ...prev,
+              [symbol]: histData,
+            }));
+          }
           break;
 
         case WebSocketMessageType.HOURLY_AVERAGE:
@@ -157,6 +165,7 @@ export function useWebSocket(): UseWebSocketReturn {
   return {
     latestRates,
     hourlyAverages,
+    historicalData,
     connectionStatus,
     error,
   };
