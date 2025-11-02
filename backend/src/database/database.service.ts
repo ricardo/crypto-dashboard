@@ -133,41 +133,4 @@ export class DatabaseService implements OnModuleInit, OnModuleDestroy {
       return [];
     }
   }
-
-  /**
-   * Get hourly average for a specific symbol and hour
-   */
-  getHourlyAverageByHour(symbol: string, hour: string): HourlyAverage | null {
-    const stmt = this.db.prepare(`
-      SELECT id, symbol, hour, average, data_points_count as dataPointsCount, created_at as createdAt
-      FROM hourly_averages
-      WHERE symbol = ? AND hour = ?
-    `);
-
-    try {
-      return stmt.get(symbol, hour) as HourlyAverage || null;
-    } catch (error) {
-      this.logger.error(`Failed to get hourly average for ${symbol} ${hour}`, error);
-      return null;
-    }
-  }
-
-  /**
-   * Delete old hourly averages (keep last N days)
-   */
-  cleanupOldAverages(daysToKeep: number = 7): number {
-    const stmt = this.db.prepare(`
-      DELETE FROM hourly_averages
-      WHERE datetime(hour) < datetime('now', '-${daysToKeep} days')
-    `);
-
-    try {
-      const result = stmt.run();
-      this.logger.log(`Cleaned up ${result.changes} old hourly averages`);
-      return result.changes;
-    } catch (error) {
-      this.logger.error('Failed to cleanup old averages', error);
-      return 0;
-    }
-  }
 }
