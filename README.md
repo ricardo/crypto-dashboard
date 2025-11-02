@@ -34,3 +34,20 @@ docker-compose -f docker-compose.dev.yml up --build
 ### 4. Access the dashboard
 
 Open http://localhost:5173 in your browser.
+
+
+## Running tests
+
+**Backend tests:**
+```bash
+cd backend
+npm install
+npm test
+```
+
+**Frontend tests:**
+```bash
+cd frontend
+npm install
+npm test
+```
