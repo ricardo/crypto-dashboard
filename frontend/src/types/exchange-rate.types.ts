@@ -27,7 +27,6 @@ export enum WebSocketMessageType {
   HOURLY_AVERAGE = 'HOURLY_AVERAGE',
   HISTORICAL_DATA = 'HISTORICAL_DATA',
   CONNECTION_STATUS = 'CONNECTION_STATUS',
-  ERROR = 'ERROR',
 }
 
 /**
@@ -54,7 +53,7 @@ export const CONSTANTS = {
   DATA_EMISSION_INTERVAL: 5000, // 5 seconds in milliseconds
   CHART_MAX_POINTS: 30, // Maximum points to display on chart
   RECONNECT_DELAYS: [1000, 2000, 5000], // Exponential backoff for reconnection (ms)
-  CRYPTO_PAIRS: ['BINANCE:ETHUSDC', 'BINANCE:ETHUSDT', 'BINANCE:ETHBTC'] as const, // Crypto pairs to track
+  CRYPTO_PAIRS: ['BINANCE:ETHUSDC', 'BINANCE:ETHUSDT', 'BINANCE:ETHEUR'] as const, // Crypto pairs to track
 } as const;
 
 /**

@@ -139,10 +139,6 @@ export function useWebSocket(): UseWebSocketReturn {
           }
           break;
 
-        case WebSocketMessageType.ERROR:
-          setError(message.data?.message || 'Unknown error');
-          break;
-
         default:
           console.warn('Unknown message type:', message.type);
       }
