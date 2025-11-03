@@ -2,6 +2,8 @@
 
 Real-time cryptocurrency exchange rate dashboard with chartjs, WebSocket streaming and hourly averages.
 
+![Crypto Dashboard](https://github.com/user-attachments/assets/a375c219-4f13-41f3-9e42-92161908077c)
+
 ## Setup Instructions
 
 ### 1. Get your Finnhub API key
